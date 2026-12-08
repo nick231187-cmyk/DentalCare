@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalCare | Sistema Administrativo</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f6fa;
+            color: #173b52;
+        }
+
+        /* PANTALLA DE INICIO DE SESION */
+
+        #login {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0b3658, #64c7df);
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            width: 380px;
+            max-width: 92%;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 50px #0003;
+        }
+
+        .logo {
+            font-size: 65px;
+        }
+
+        .login-card h1 {
+            margin: 10px 0;
+            color: #10476a;
+        }
+
+        .subtitulo {
+            color: #7893a4;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border: 1px solid #cbdce5;
+            border-radius: 8px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #39a8ca;
+        }
+
+        .boton {
+            background: #168db5;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .boton:hover {
+            background: #0b567a;
+        }
+
+        .login-card .boton {
+            width: 100%;
+        }
+
+        #error {
+            color: #d83b3b;
+            font-size: 14px;
+            min-height: 18px;
+        }
+
+        /* INTERFAZ PRINCIPAL */
+
+        #sistema {
+            display: none;
+            min-height: 100vh;
+        }
+
+        /* MENU LATERAL */
+
+        .sidebar {
+            width: 235px;
+            background: #e0f2fa;
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .marca {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .marca h2 {
+            margin: 5px;
+            color: #10476a;
+        }
+
+        .marca p {
+            font-size: 12px;
+            color: #63899e;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu button {
+            border: none;
+            background: transparent;
+            text-align: left;
+            padding: 15px;
+            border-radius: 10px;
+            color: #174d6a;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .menu button:hover,
+        .menu button.activo {
+            background: #9ddcf0;
+        }
+
+        .salir {
+            margin-top: auto;
+            padding-top: 30px;
+        }
+
+        .salir button {
+            width: 100%;
+            padding: 13px;
+            background: #ffffff;
+            border: 1px solid #d5e4eb;
+            color: #b73c3c;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            color: #7893a4;
+        }
+
+        .usuario {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+        }
+
+        /* TARJETAS DE ESTADISTICAS */
+
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .tarjeta {
+            background: #10476a;
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px #0001;
+        }
+
+        .tarjeta:nth-child(even) {
+            background: #85d1e8;
+            color: #10476a;
+        }
+
+        .tarjeta h2 {
+            font-size: 32px;
+            margin: 10px 0;
+        }
+
+        .tarjeta p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* PANELES */
+
+        .paneles {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px #0001;
+            overflow-x: auto;
+        }
+
+        .panel h3 {
+            margin-top: 0;
+        }
+
+        /* GRAFICA CIRCULAR */
+
+        .grafica {
+            width: 190px;
+            height: 190px;
+            margin: 25px auto;
+            border-radius: 50%;
+            background: conic-gradient(
+                #10476a 0% 40%,
+                #2196b8 40% 70%,
+                #76cce4 70% 90%,
+                #c3eaf5 90% 100%
+            );
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .centro {
+            background: white;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* TABLAS */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e7eef3;
+        }
+
+        th {
+            background: #edf7fb;
+        }
+
+        .confirmada {
+            background: #d8f5e8;
+            color: #27825b;
+            padding: 5px 8px;
+            border-radius: 6px;
+        }
+
+        .pendiente {
+            background: #fff0d4;
+            color: #b57b20;
+            padding: 5px 8px;
+            border-radius: 6px;
+        }
+
+        /* ACCESOS RAPIDOS */
+
+        .accesos {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .accesos button {
+            background: #e0f2fa;
+            color: #10476a;
+            padding: 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .accesos button:hover {
+            background: #9ddcf0;
+            transform: translateY(-3px);
+        }
+
+        .seccion {
+            display: none;
+        }
+
+        .visible {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            color: #7893a4;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        /* ADAPTACION A PANTALLAS PEQUEÑAS */
+
+        @media (max-width: 1000px) {
+
+            .tarjetas,
+            .accesos {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .paneles {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 650px) {
+
+            #sistema {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            main {
+                padding: 15px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- PANTALLA DE INICIO DE SESION -->
+
+    <div id="login">
+
+        <div class="login-card">
+
+            <div class="logo">🦷</div>
+
+            <h1>DentalCare</h1>
+
+            <p class="subtitulo">
+                Sistema de administración dental
+            </p>
+
+            <form onsubmit="iniciarSesion(event)">
+
+                <input
+                    type="text"
+                    id="usuario"
+                    placeholder="Nombre de usuario"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="contrasena"
+                    placeholder="Contraseña"
+                    required
+                >
+
+                <button class="boton" type="submit">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+            <p id="error"></p>
+
+            <footer>
+                DentalCare © 2026
+            </footer>
+
+        </div>
+
+    </div>
+
+
+    <!-- SISTEMA PRINCIPAL -->
+
+    <div id="sistema">
+
+        <!-- MENU LATERAL -->
+
+        <aside class="sidebar">
+
+            <div class="marca">
+
+                <div class="logo">🦷</div>
+
+                <h2>DentalCare</h2>
+
+                <p>Cuidamos tu sonrisa</p>
+
+            </div>
+
+            <nav class="menu">
+
+                <button onclick="mostrar('inicio')" data-seccion="inicio" class="activo">
+                    🏠 Inicio
+                </button>
+
+                <button onclick="mostrar('pacientes')" data-seccion="pacientes">
+                    👥 Pacientes
+                </button>
+
+                <button onclick="mostrar('citas')" data-seccion="citas">
+                    📅 Citas
+                </button>
+
+                <button onclick="mostrar('tratamientos')" data-seccion="tratamientos">
+                    🦷 Tratamientos
+                </button>
+
+                <button onclick="mostrar('pagos')" data-seccion="pagos">
+                    💳 Pagos
+                </button>
+
+                <button onclick="mostrar('configuracion')" data-seccion="configuracion">
+                    ⚙️ Configuración
+                </button>
+
+            </nav>
+
+            <div class="salir">
+
+                <button onclick="cerrarSesion()">
+                    Cerrar sesión
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- CONTENIDO PRINCIPAL -->
+
+        <main>
+
+            <header>
+
+                <div>
+
+                    <h1 id="titulo">
+                        Bienvenido a DentalCare
+                    </h1>
+
+                    <p>
+                        Panel de administración de la clínica dental
+                    </p>
+
+                </div>
+
+                <div class="usuario">
+
+                    👤 Administrador
+
+                    <br>
+
+                    <small id="fecha"></small>
+
+                </div>
+
+            </header>
+
+
+            <!-- SECCION INICIO -->
+
+            <section id="inicio" class="seccion visible">
+
+                <div class="tarjetas">
+
+                    <div class="tarjeta">
+                        👥
+                        <h2>125</h2>
+                        <p>Pacientes</p>
+                    </div>
+
+                    <div class="tarjeta">
+                        📅
+                        <h2>12</h2>
+                        <p>Citas del día</p>
+                    </div>
+
+                    <div class="tarjeta">
+                        🦷
+                        <h2>38</h2>
+                        <p>Tratamientos</p>
+                    </div>
+
+                    <div class="tarjeta">
+                        💳
+                        <h2>$8,500</h2>
+                        <p>Pagos registrados</p>
+                    </div>
+
+                </div>
+
+
+                <div class="paneles">
+
+                    <div class="panel">
+
+                        <h3>📊 Resumen general</h3>
+
+                        <div class="grafica">
+
+                            <div class="centro">
+                                Total<br>
+                                $24,580<br>
+                                MXN
+                            </div>
+
+                        </div>
+
+                        <p>🔵 Limpieza dental — 40%</p>
+                        <p>🔵 Consulta general — 30%</p>
+                        <p>🔵 Resina dental — 20%</p>
+                        <p>🔵 Otros — 10%</p>
+
+                    </div>
+
+
+                    <div class="panel">
+
+                        <h3>📅 Próximas citas</h3>
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>Paciente</th>
+                                    <th>Hora</th>
+                                    <th>Estado</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <tr>
+                                    <td>Ana López</td>
+                                    <td>10:00 AM</td>
+                                    <td>
+                                        <span class="confirmada">
+                                            Confirmada
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>Luis Pérez</td>
+                                    <td>11:00 AM</td>
+                                    <td>
+                                        <span class="confirmada">
+                                            Confirmada
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>María Torres</td>
+                                    <td>12:00 PM</td>
+                                    <td>
+                                        <span class="pendiente">
+                                            Pendiente
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>Carlos García</td>
+                                    <td>01:00 PM</td>
+                                    <td>
+                                        <span class="confirmada">
+                                            Confirmada
+                                        </span>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <div class="panel">
+
+                    <h3>⚡ Accesos rápidos</h3>
+
+                    <div class="accesos">
+
+                        <button onclick="mostrar('pacientes')">
+                            👥<br><br>
+                            Registrar paciente
+                        </button>
+
+                        <button onclick="mostrar('citas')">
+                            📅<br><br>
+                            Agendar cita
+                        </button>
+
+                        <button onclick="mostrar('tratamientos')">
+                            🦷<br><br>
+                            Registrar tratamiento
+                        </button>
+
+                        <button onclick="mostrar('pagos')">
+                            💳<br><br>
+                            Registrar pago
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- SECCION PACIENTES -->
+
+            <section id="pacientes" class="seccion">
+
+                <div class="panel">
+
+                    <h3>Registro de pacientes</h3>
+
+                    <p>
+                        Aquí se administrarán los expedientes
+                        y datos de los pacientes.
+                    </p>
+
+                    <button class="boton" onclick="proximamente()">
+                        + Nuevo paciente
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- SECCION CITAS -->
+
+            <section id="citas" class="seccion">
+
+                <div class="panel">
+
+                    <h3>Control de citas</h3>
+
+                    <p>
+                        Aquí se podrán organizar las consultas
+                        y los horarios de atención.
+                    </p>
+
+                    <button class="boton" onclick="proximamente()">
+                        + Agendar cita
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- SECCION TRATAMIENTOS -->
+
+            <section id="tratamientos" class="seccion">
+
+                <div class="panel">
+
+                    <h3>Registro de tratamientos</h3>
+
+                    <p>
+                        Aquí se registrarán los procedimientos
+                        dentales y sus costos.
+                    </p>
+
+                    <button class="boton" onclick="proximamente()">
+                        + Nuevo tratamiento
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- SECCION PAGOS -->
+
+            <section id="pagos" class="seccion">
+
+                <div class="panel">
+
+                    <h3>Control de pagos</h3>
+
+                    <p>
+                        Aquí se administrarán los pagos,
+                        abonos y saldos pendientes.
+                    </p>
+
+                    <button class="boton" onclick="proximamente()">
+                        + Registrar pago
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- SECCION CONFIGURACION -->
+
+            <section id="configuracion" class="seccion">
+
+                <div class="panel">
+
+                    <h3>Configuración del sistema</h3>
+
+                    <p>Usuario: Administrador</p>
+
+                    <p>Versión: DentalCare 1.0</p>
+
+                    <p>Estado: Prototipo en desarrollo</p>
+
+                    <button class="boton" onclick="cerrarSesion()">
+                        Cerrar sesión
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <footer>
+
+                DentalCare © 2026 |
+                Sistema de información dental |
+                Versión 1.0
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        let sesionActiva = false;
+
+        // INICIAR SESION
+
+        function iniciarSesion(event) {
+
+            event.preventDefault();
+
+            let usuario =
+                document.getElementById("usuario").value;
+
+            let contrasena =
+                document.getElementById("contrasena").value;
+
+            if (usuario === "admin" &&
+                contrasena === "Dental2026") {
+
+                sesionActiva = true;
+
+                document.getElementById("login").style.display =
+                    "none";
+
+                document.getElementById("sistema").style.display =
+                    "flex";
+
+                document.getElementById("error").textContent = "";
+
+                document.getElementById("contrasena").value = "";
+
+                mostrar("inicio");
+
+            } else {
+
+                document.getElementById("error").textContent =
+                    "Usuario o contraseña incorrectos.";
+
+            }
+
+        }
+
+
+        // CAMBIAR DE SECCION
+
+        function mostrar(seccion) {
+
+            if (!sesionActiva) {
+                return;
+            }
+
+            document.querySelectorAll(".seccion").forEach(function(elemento) {
+
+                elemento.classList.remove("visible");
+
+            });
+
+            document.getElementById(seccion).classList.add("visible");
+
+            document.querySelectorAll(".menu button").forEach(function(boton) {
+
+                boton.classList.toggle(
+                    "activo",
+                    boton.dataset.seccion === seccion
+                );
+
+            });
+
+            let titulos = {
+
+                inicio: "Bienvenido a DentalCare",
+                pacientes: "Pacientes",
+                citas: "Citas",
+                tratamientos: "Tratamientos",
+                pagos: "Pagos",
+                configuracion: "Configuración"
+
+            };
+
+            document.getElementById("titulo").textContent =
+                titulos[seccion];
+
+        }
+
+
+        // CERRAR SESION
+
+        function cerrarSesion() {
+
+            sesionActiva = false;
+
+            document.getElementById("sistema").style.display =
+                "none";
+
+            document.getElementById("login").style.display =
+                "flex";
+
+            document.getElementById("usuario").value = "";
+
+            document.getElementById("contrasena").value = "";
+
+        }
+
+
+        // FUNCIONES EN DESARROLLO
+
+        function proximamente() {
+
+            alert("Esta función estará disponible en la siguiente versión de DentalCare.");
+
+        }
+
+
+        // FECHA ACTUAL
+
+        document.getElementById("fecha").textContent =
+            new Date().toLocaleDateString("es-MX");
+
+    </script>
+
+</body>
+
+</html>
