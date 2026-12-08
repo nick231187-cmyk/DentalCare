@@ -402,16 +402,16 @@
             <form onsubmit="iniciarSesion(event)">
 
                 <input
-                    type="text"
+                    type="email"
                     id="usuario"
-                    placeholder="Nombre de usuario"
+                    placeholder="Correo electrónico" autocomplete="username"
                     required
                 >
 
                 <input
                     type="password"
                     id="contrasena"
-                    placeholder="Contraseña"
+                    placeholder="Contraseña" autocomplete="current-password"
                     required
                 >
 
@@ -509,7 +509,7 @@
 
                 <div class="usuario">
 
-                    👤 Administrador
+                    👤 <span id="correoActivo"></span>
 
                     <br>
 
@@ -557,7 +557,7 @@
 
                     <div class="panel">
 
-                        <h3>📊 Resumen general</h3>
+                        <h3>📊 Resumen general (datos ficticios)</h3>
 
                         <div class="grafica">
 
@@ -579,7 +579,7 @@
 
                     <div class="panel">
 
-                        <h3>📅 Próximas citas</h3>
+                        <h3>📅 Próximas citas (ejemplo)</h3>
 
                         <table>
 
@@ -773,11 +773,11 @@
 
                     <h3>Configuración del sistema</h3>
 
-                    <p>Usuario: Administrador</p>
+                    <p>Usuario: <span id="correoConfig"></span></p>
 
-                    <p>Versión: DentalCare 1.0</p>
+                    <p>Versión: DentalCare 1.1</p>
 
-                    <p>Estado: Prototipo en desarrollo</p>
+                    <p>Estado: Prototipo con autenticación</p>
 
                     <button class="boton" onclick="cerrarSesion()">
                         Cerrar sesión
@@ -792,7 +792,7 @@
 
                 DentalCare © 2026 |
                 Sistema de información dental |
-                Versión 1.0
+                Versión 1.1
 
             </footer>
 
@@ -803,52 +803,56 @@
 
     <!-- JAVASCRIPT -->
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
+        const firebaseConfig = {
+            apiKey: "AIzaSyDXWI_fEgcys5lC4ec3vJU4DeHMad0vJ10",
+            authDomain: "dentalcare-74b37.firebaseapp.com",
+            projectId: "dentalcare-74b37",
+            storageBucket: "dentalcare-74b37.firebasestorage.app",
+            messagingSenderId: "581493979624",
+            appId: "1:581493979624:web:09060af3dbb3ca01930c5d"
+        };
+        const auth = getAuth(initializeApp(firebaseConfig));
         let sesionActiva = false;
+        const error = document.getElementById("error");
+        const boton = document.querySelector("#login button");
+        boton.disabled = true;
+        error.textContent = "Comprobando sesión...";
 
-        // INICIAR SESION
-
-        function iniciarSesion(event) {
-
+        window.iniciarSesion = async function(event) {
             event.preventDefault();
-
-            let usuario =
-                document.getElementById("usuario").value;
-
-            let contrasena =
-                document.getElementById("contrasena").value;
-
-            if (usuario === "admin" &&
-                contrasena === "Dental2026") {
-
-                sesionActiva = true;
-
-                document.getElementById("login").style.display =
-                    "none";
-
-                document.getElementById("sistema").style.display =
-                    "flex";
-
-                document.getElementById("error").textContent = "";
-
-                document.getElementById("contrasena").value = "";
-
-                mostrar("inicio");
-
-            } else {
-
-                document.getElementById("error").textContent =
-                    "Usuario o contraseña incorrectos.";
-
+            boton.disabled = true;
+            error.textContent = "";
+            try {
+                await signInWithEmailAndPassword(auth,
+                    document.getElementById("usuario").value.trim(),
+                    document.getElementById("contrasena").value);
+            } catch (e) {
+                error.textContent = e.code === "auth/network-request-failed" ?
+                    "Comprueba tu conexión a Internet." : "No se pudo iniciar sesión. Revisa tus datos.";
+            } finally {
+                boton.disabled = false;
             }
+        };
 
-        }
-
+        onAuthStateChanged(auth, user => {
+            sesionActiva = !!user;
+            document.getElementById("login").style.display = user ? "none" : "flex";
+            document.getElementById("sistema").style.display = user ? "flex" : "none";
+            document.getElementById("correoActivo").textContent = user?.email || "";
+            document.getElementById("correoConfig").textContent = user?.email || "";
+            document.getElementById("contrasena").value = "";
+            error.textContent = "";
+            boton.disabled = false;
+            if (user) window.mostrar("inicio");
+        });
 
         // CAMBIAR DE SECCION
 
-        function mostrar(seccion) {
+        window.mostrar = function(seccion) {
 
             if (!sesionActiva) {
                 return;
@@ -888,28 +892,18 @@
         }
 
 
-        // CERRAR SESION
-
-        function cerrarSesion() {
-
-            sesionActiva = false;
-
-            document.getElementById("sistema").style.display =
-                "none";
-
-            document.getElementById("login").style.display =
-                "flex";
-
-            document.getElementById("usuario").value = "";
-
-            document.getElementById("contrasena").value = "";
-
-        }
-
+        window.cerrarSesion = async function() {
+            try {
+                await signOut(auth);
+                document.getElementById("usuario").value = "";
+            } catch (e) {
+                alert("No se pudo cerrar sesión. Intenta nuevamente.");
+            }
+        };
 
         // FUNCIONES EN DESARROLLO
 
-        function proximamente() {
+        window.proximamente = function() {
 
             alert("Esta función estará disponible en la siguiente versión de DentalCare.");
 
